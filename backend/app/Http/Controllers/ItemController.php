@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Item;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ItemController extends Controller
+{
+    public function index(): JsonResponse
+    {
+        $items = Item::latest()->get();
+        return response()->json($items);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'completed' => 'boolean',
+        ]);
+
+        $item = Item::create($validated);
+        return response()->json($item, 201);
+    }
+
+    public function show(Item $item): JsonResponse
+    {
+        return response()->json($item);
+    }
+
+    public function update(Request $request, Item $item): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+            'completed' => 'boolean',
+        ]);
+
+        $item->update($validated);
+        return response()->json($item);
+    }
+
+    public function destroy(Item $item): JsonResponse
+    {
+        $item->delete();
+        return response()->json(null, 204);
+    }
+}
